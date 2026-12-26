@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name" translatable="false">LibreDial</string>
+    <string name="method_phone">Phone</string>
+    <string name="method_signal">Signal</string>
+    <string name="method_signal_video">Signal video</string>
+    <string name="method_whatsapp">WhatsApp</string>
+    <string name="method_whatsapp_video">WhatsApp video</string>
+    <string name="no_row">%1$s: no %2$s call available for this number</string>
+    <string name="not_installed">%1$s is not installed or cannot place calls</string>
+    <string name="no_permission">Missing contacts or phone permission. Open LibreDial and allow it.</string>
+    <string name="look">Settings</string>
+    <string name="add_person">Add person</string>
+    <string name="allow">Allow</string>
+    <string name="permissions">LibreDial needs access to contacts and calls. It has no internet access.</string>
+    <string name="first_person">Add your first person.</string>
+    <string name="no_methods">This contact has no phone number, Signal or WhatsApp.</string>
+    <string name="cancel">Cancel</string>
+    <string name="call_with">Call: %1$s</string>
+    <string name="call">Call</string>
+    <string name="change_method">Change method</string>
+    <string name="remove_tile">Remove tile</string>
+    <string name="columns">Columns: %1$d</string>
+    <string name="show_names">Show names</string>
+    <string name="pin_widget">Add widget to home screen</string>
+    <string name="export">Export tiles</string>
+    <string name="import_tiles">Import tiles</string>
+    <string name="imported">Tiles added: %1$d</string>
+    <string name="import_failed">This is not a LibreDial file</string>
+    <string name="exported">Tiles exported</string>
+    <string name="export_failed">Could not write the file</string>
+    <string name="done">Done</string>
+    <string name="open_settings">Open settings</string>
+    <string name="confirm_card">WhatsApp asks for confirmation before every call. Turn on the LibreDial service and it will press the button for you.</string>
+    <string name="widget_empty">Tap to add tiles</string>
+    <string name="confirm_label">LibreDial: WhatsApp calls</string>
+    <string name="confirm_description">After you tap a WhatsApp tile, presses the call button in the WhatsApp confirmation dialog. Works for a few seconds after the tap, only in WhatsApp and only for the person you chose.</string>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

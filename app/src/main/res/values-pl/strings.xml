@@ -1,0 +1,36 @@
+<resources>
+    <string name="method_phone">Telefon</string>
+    <string name="method_signal">Signal</string>
+    <string name="method_signal_video">Signal wideo</string>
+    <string name="method_whatsapp">WhatsApp</string>
+    <string name="method_whatsapp_video">WhatsApp wideo</string>
+    <string name="no_row">%1$s: brak połączenia %2$s dla tego numeru</string>
+    <string name="not_installed">%1$s nie jest zainstalowany albo nie obsługuje połączeń</string>
+    <string name="no_permission">Brak uprawnienia do kontaktów lub dzwonienia. Otwórz LibreDial i zezwól.</string>
+    <string name="look">Ustawienia</string>
+    <string name="add_person">Dodaj osobę</string>
+    <string name="allow">Zezwól</string>
+    <string name="permissions">Potrzebny jest dostęp do kontaktów i dzwonienia. LibreDial nie ma dostępu do internetu.</string>
+    <string name="first_person">Dodaj pierwszą osobę.</string>
+    <string name="no_methods">Ten kontakt nie ma numeru telefonu, Signala ani WhatsAppa.</string>
+    <string name="cancel">Anuluj</string>
+    <string name="call_with">Zadzwoń: %1$s</string>
+    <string name="call">Zadzwoń</string>
+    <string name="change_method">Zmień sposób</string>
+    <string name="remove_tile">Usuń kafelek</string>
+    <string name="columns">Kolumny: %1$d</string>
+    <string name="show_names">Pokazuj imiona</string>
+    <string name="pin_widget">Dodaj widżet na pulpit</string>
+    <string name="export">Eksportuj kafelki</string>
+    <string name="import_tiles">Importuj kafelki</string>
+    <string name="imported">Dodane kafelki: %1$d</string>
+    <string name="import_failed">To nie jest plik LibreDial</string>
+    <string name="exported">Kafelki wyeksportowane</string>
+    <string name="export_failed">Nie udało się zapisać pliku</string>
+    <string name="done">Gotowe</string>
+    <string name="open_settings">Otwórz ustawienia</string>
+    <string name="confirm_card">WhatsApp pyta o potwierdzenie przed każdą rozmową. Włącz usługę LibreDial, a naciśnie przycisk za Ciebie.</string>
+    <string name="widget_empty">Dotknij, aby dodać kafelki</string>
+    <string name="confirm_label">LibreDial: połączenia WhatsApp</string>
+    <string name="confirm_description">Po dotknięciu kafelka WhatsApp naciska przycisk rozmowy w pytaniu WhatsAppa o potwierdzenie. Działa kilka sekund po dotknięciu kafelka, tylko w WhatsAppie i tylko dla wybranej osoby.</string>
+</resources>
