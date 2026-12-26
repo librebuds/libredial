@@ -15,7 +15,8 @@ LibreDial is a small speed dial app for Android 13 and newer. Each tile is one p
 - Phone, Signal and WhatsApp calls, plus Signal and WhatsApp video calls
 - Resizable home screen widget with 3 to 6 columns and optional names
 - Several tiles for the same person, each with its own call method
-- Long press a tile for the other call methods, drag it to change the order
+- Hold a tile in the app for one second to change the call app, change the photo or remove it; drag it to change the order
+- Tiles use the contact photo or any picture you choose
 - Export and import of tiles as a JSON file
 - No ads, no account, no internet permission
 - English and Polish
@@ -47,7 +48,7 @@ A WhatsApp update can change the dialog. If the button is no longer pressed, ple
 | Contacts | Pick people, show photos, find their Signal and WhatsApp call entries |
 | Phone | Start calls. WhatsApp also requires it from apps that start its calls |
 
-Tiles are stored on the phone. Android backup may include them if it is turned on. An exported file contains names and numbers, so keep it private.
+Tiles are stored on the phone. Android backup may include them if it is turned on. An exported file contains names and numbers, so keep it private. Chosen pictures are not exported.
 
 ## Build
 

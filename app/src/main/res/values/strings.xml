@@ -15,10 +15,7 @@
     <string name="first_person">Add your first person.</string>
     <string name="no_methods">This contact has no phone number, Signal or WhatsApp.</string>
     <string name="cancel">Cancel</string>
-    <string name="call_with">Call: %1$s</string>
     <string name="call">Call</string>
-    <string name="change_method">Change method</string>
-    <string name="remove_tile">Remove tile</string>
     <string name="columns">Columns: %1$d</string>
     <string name="show_names">Show names</string>
     <string name="pin_widget">Add widget to home screen</string>
@@ -28,6 +25,14 @@
     <string name="import_failed">This is not a LibreDial file</string>
     <string name="exported">Tiles exported</string>
     <string name="export_failed">Could not write the file</string>
+    <string name="change_method">Change call app</string>
+    <string name="remove_tile">Remove</string>
+    <string name="change_photo">Change photo</string>
+    <string name="contact_photo">Use contact photo</string>
+    <string name="call_other">Call another way once</string>
+    <string name="photo_failed">Could not read this picture</string>
+    <string name="no_contact">This contact no longer exists</string>
+    <string name="hold_hint">Hold a tile for one second to edit it. Move it to change the order.</string>
     <string name="done">Done</string>
     <string name="open_settings">Open settings</string>
     <string name="confirm_card">WhatsApp asks for confirmation before every call. Turn on the LibreDial service and it will press the button for you.</string>

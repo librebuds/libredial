@@ -14,10 +14,7 @@
     <string name="first_person">Dodaj pierwszą osobę.</string>
     <string name="no_methods">Ten kontakt nie ma numeru telefonu, Signala ani WhatsAppa.</string>
     <string name="cancel">Anuluj</string>
-    <string name="call_with">Zadzwoń: %1$s</string>
     <string name="call">Zadzwoń</string>
-    <string name="change_method">Zmień sposób</string>
-    <string name="remove_tile">Usuń kafelek</string>
     <string name="columns">Kolumny: %1$d</string>
     <string name="show_names">Pokazuj imiona</string>
     <string name="pin_widget">Dodaj widżet na pulpit</string>
@@ -27,6 +24,14 @@
     <string name="import_failed">To nie jest plik LibreDial</string>
     <string name="exported">Kafelki wyeksportowane</string>
     <string name="export_failed">Nie udało się zapisać pliku</string>
+    <string name="change_method">Zmień komunikator</string>
+    <string name="remove_tile">Usuń</string>
+    <string name="change_photo">Zmień zdjęcie</string>
+    <string name="contact_photo">Przywróć zdjęcie z kontaktu</string>
+    <string name="call_other">Zadzwoń raz inaczej</string>
+    <string name="photo_failed">Nie udało się odczytać tego zdjęcia</string>
+    <string name="no_contact">Tego kontaktu już nie ma</string>
+    <string name="hold_hint">Przytrzymaj kafelek przez sekundę, aby go edytować. Przesuń, aby zmienić kolejność.</string>
     <string name="done">Gotowe</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="confirm_card">WhatsApp pyta o potwierdzenie przed każdą rozmową. Włącz usługę LibreDial, a naciśnie przycisk za Ciebie.</string>

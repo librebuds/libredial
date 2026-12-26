@@ -7,9 +7,13 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Shader
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.provider.ContactsContract.Contacts as C
+import android.telecom.TelecomManager
 
 /** Round photo or initial with a coloured call method badge. */
 object TileImage {
@@ -20,7 +24,7 @@ object TileImage {
         val canvas = Canvas(out)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val r = SIZE / 2f
-        val photo = photo(context, tile)
+        val photo = TilePhotos.load(context, tile.photo) ?: photo(context, tile)
         if (photo != null) {
             val scale = SIZE / minOf(photo.width, photo.height).toFloat()
             paint.shader = BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
@@ -39,19 +43,46 @@ object TileImage {
         val b = SIZE * 0.19f
         val c = SIZE - b
         paint.color = 0xFFFFFFFF.toInt(); canvas.drawCircle(c, c, b, paint)
-        paint.color = color(tile.method); canvas.drawCircle(c, c, b * 0.88f, paint)
-        text(canvas, paint, badge(tile.method), c, c, if (badge(tile.method).length > 1) 28f else 38f)
+        val badge = badge(tile.method)
+        if (badge == null) {
+            dialer(context, canvas, c, b * 0.88f)
+        } else {
+            paint.color = color(tile.method); canvas.drawCircle(c, c, b * 0.88f, paint)
+            text(canvas, paint, badge, c, c, if (badge.length > 1) 28f else 38f)
+        }
         return out
     }
 
-    fun color(method: Method): Int = when (method) {
+    /** Icon of the phone's own dialer app, so the badge looks familiar; a plain handset if there is none. */
+    private fun dialer(context: Context, canvas: Canvas, center: Float, radius: Float) {
+        val icon = runCatching {
+            val pkg = context.getSystemService(TelecomManager::class.java).defaultDialerPackage
+            context.packageManager.getApplicationIcon(pkg)
+        }.getOrNull()
+        fun draw(drawable: Drawable?, half: Float) = drawable?.run {
+            setBounds((center - half).toInt(), (center - half).toInt(), (center + half).toInt(), (center + half).toInt())
+            draw(canvas)
+        }
+        canvas.save()
+        canvas.clipPath(Path().apply { addCircle(center, center, radius, Path.Direction.CW) })
+        if (icon is AdaptiveIconDrawable) {
+            // Adaptive layers are 108 dp wide with the middle 72 dp visible.
+            draw(icon.background, radius * 1.5f)
+            draw(icon.foreground, radius * 1.5f)
+        } else {
+            draw(icon ?: context.getDrawable(R.drawable.ic_call), if (icon == null) radius * 0.72f else radius)
+        }
+        canvas.restore()
+    }
+
+    private fun color(method: Method): Int = when (method) {
         Method.PHONE -> 0xFF5F6368.toInt()
         Method.SIGNAL, Method.SIGNAL_VIDEO -> 0xFF3A76F0.toInt()
         Method.WHATSAPP, Method.WHATSAPP_VIDEO -> 0xFF1FA855.toInt()
     }
 
-    private fun badge(method: Method) = when (method) {
-        Method.PHONE -> "T"
+    private fun badge(method: Method): String? = when (method) {
+        Method.PHONE -> null
         Method.SIGNAL -> "S"
         Method.SIGNAL_VIDEO -> "S▸"
         Method.WHATSAPP -> "W"

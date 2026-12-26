@@ -14,6 +14,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -45,6 +47,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,6 +65,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() { super.onStart(); TileWidget.refresh(this) }
 }
+
+/** Time after the system long press; together about one second. */
+private const val MENU_DELAY_MS = 600L
 
 /** A picked contact and every way to call them. */
 private data class Person(val name: String, val lookup: Uri, val options: List<Pair<Method, String>>)
@@ -73,7 +83,10 @@ private fun Screen() {
     var names by remember { mutableStateOf(prefs.showNames) }
     var adding by remember { mutableStateOf<Person?>(null) }
     var replacing by remember { mutableStateOf<Tile?>(null) }
+    var callOnce by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<Tile?>(null) }
+    var photoFor by rememberSaveable { mutableLongStateOf(0L) }
+    val scope = rememberCoroutineScope()
     var settings by remember { mutableStateOf(false) }
     val needed = arrayOf(READ_CONTACTS, CALL_PHONE)
     var granted by remember { mutableStateOf(needed.all { context.checkSelfPermission(it) == PERMISSION_GRANTED }) }
@@ -105,6 +118,14 @@ private fun Screen() {
     }
 
     fun say(text: String) = Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val id = photoFor
+        if (uri != null) scope.launch {
+            runCatching { withContext(Dispatchers.IO) { TilePhotos.add(context, uri) } }
+                .onSuccess { photo -> store(tiles.map { if (it.id == id) it.copy(photo = photo) else it }) }
+                .onFailure { say(resources.getString(R.string.photo_failed)) }
+        }
+    }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) runCatching {
             context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(TileJson.encode(tiles).toByteArray()) }
@@ -122,7 +143,7 @@ private fun Screen() {
             TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = { TextButton({ settings = true }) { Text(stringResource(R.string.look)) } })
         },
         floatingActionButton = {
-            if (granted) ExtendedFloatingActionButton({ replacing = null; pick.launch(null) }) { Text(stringResource(R.string.add_person)) }
+            if (granted) ExtendedFloatingActionButton({ replacing = null; callOnce = false; pick.launch(null) }) { Text(stringResource(R.string.add_person)) }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -155,9 +176,14 @@ private fun Screen() {
                             supportingContent = { Text(address.substringBefore('@')) },
                             modifier = Modifier.clickable {
                                 val old = replacing
-                                val tile = Tile(old?.id ?: System.currentTimeMillis(), p.name, p.lookup.toString(), address, method)
-                                store(if (old == null) tiles + tile else tiles.map { if (it.id == old.id) tile else it })
+                                val tile = old?.copy(lookup = p.lookup.toString(), address = address, method = method)
+                                    ?: Tile(System.currentTimeMillis(), p.name, p.lookup.toString(), address, method)
                                 adding = null
+                                when {
+                                    callOnce -> call(tile)
+                                    old == null -> store(tiles + tile)
+                                    else -> store(tiles.map { if (it.id == old.id) tile else it })
+                                }
                             },
                         )
                     }
@@ -168,25 +194,33 @@ private fun Screen() {
     }
 
     menu?.let { tile ->
-        val person = remember(tile) { person(Uri.parse(tile.lookup)) }
+        @Composable
+        fun Item(label: Int, action: () -> Unit) = ListItem(
+            headlineContent = { Text(stringResource(label)) },
+            modifier = Modifier.clickable { menu = null; action() },
+        )
+        fun choose(once: Boolean) {
+            val person = person(Uri.parse(tile.lookup)) ?: return say(resources.getString(R.string.no_contact))
+            replacing = tile; callOnce = once; adding = person.copy(name = tile.name)
+        }
         AlertDialog(
             onDismissRequest = { menu = null },
-            title = { Text(tile.name) },
+            title = { Text("${tile.name}, ${stringResource(tile.method.label)}") },
             text = {
-                LazyColumn {
-                    items(person?.options.orEmpty()) { (method, address) ->
-                        ListItem(
-                            headlineContent = { Text(stringResource(R.string.call_with, stringResource(method.label))) },
-                            supportingContent = { Text(address.substringBefore('@')) },
-                            modifier = Modifier.clickable { menu = null; call(tile.copy(method = method, address = address)) },
-                        )
+                Column {
+                    Item(R.string.change_method) { choose(once = false) }
+                    Item(R.string.change_photo) {
+                        photoFor = tile.id
+                        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
+                    if (tile.photo != 0L) Item(R.string.contact_photo) {
+                        store(tiles.map { if (it.id == tile.id) it.copy(photo = 0) else it })
+                    }
+                    Item(R.string.call_other) { choose(once = true) }
+                    Item(R.string.remove_tile) { store(tiles.filter { it.id != tile.id }) }
                 }
             },
-            confirmButton = {
-                TextButton({ menu = null; replacing = tile; adding = person }, enabled = person != null) { Text(stringResource(R.string.change_method)) }
-            },
-            dismissButton = { TextButton({ store(tiles - tile); menu = null }) { Text(stringResource(R.string.remove_tile)) } },
+            confirmButton = { TextButton({ menu = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -195,6 +229,8 @@ private fun Screen() {
         title = { Text(stringResource(R.string.look)) },
         text = {
             Column {
+                Text(stringResource(R.string.hold_hint), style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.columns, columns))
                 Slider(columns.toFloat(), { columns = it.toInt() }, valueRange = 3f..6f, steps = 2,
                     onValueChangeFinished = { prefs.columns = columns })
@@ -242,7 +278,9 @@ private fun Grid(
     val current by rememberUpdatedState(tiles)
     var dragged by remember { mutableStateOf<Long?>(null) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var travelled by remember { mutableFloatStateOf(0f) }
+    var moved by remember { mutableStateOf(false) }
+    var hold by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
 
     LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize(), state, PaddingValues(12.dp, 12.dp, 12.dp, 96.dp)) {
         itemsIndexed(tiles, key = { _, t -> t.id }) { _, tile ->
@@ -262,16 +300,24 @@ private fun Grid(
                     .pointerInput(tile.id) { detectTapGestures(onLongPress = {}, onTap = { onCall(latest) }) }
                     .pointerInput(tile.id) {
                         detectDragGesturesAfterLongPress(
-                            onDragStart = { dragged = tile.id; offset = Offset.Zero; travelled = 0f },
-                            onDragCancel = { dragged = null; onDrop() },
+                            onDragStart = {
+                                dragged = tile.id; offset = Offset.Zero; moved = false
+                                // Holding still opens the menu under the finger, moving starts a drag instead.
+                                hold = scope.launch { delay(MENU_DELAY_MS); dragged = null; onMenu(latest) }
+                            },
+                            onDragCancel = { hold?.cancel(); if (dragged != null) { dragged = null; onDrop() } },
                             onDragEnd = {
-                                dragged = null
-                                if (travelled < viewConfiguration.touchSlop) onMenu(latest) else onDrop()
+                                hold?.cancel()
+                                if (dragged != null) { dragged = null; if (moved) onDrop() else onMenu(latest) }
                             },
                         ) { change, amount ->
                             change.consume()
+                            if (dragged == null) return@detectDragGesturesAfterLongPress
                             offset += amount
-                            travelled += amount.getDistance()
+                            // Distance from the start, not the path: a trembling finger is still holding.
+                            if (!moved && offset.getDistance() < viewConfiguration.touchSlop) return@detectDragGesturesAfterLongPress
+                            moved = true
+                            hold?.cancel()
                             val visible = state.layoutInfo.visibleItemsInfo
                             val me = visible.find { it.key == tile.id } ?: return@detectDragGesturesAfterLongPress
                             val x = me.offset.x + me.size.width / 2 + offset.x
